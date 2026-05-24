@@ -1,163 +1,136 @@
-# EREV Copilot – Analytics & RAG Q&A
+# 🚘 EREV Copilot AI — Analytics Dashboard + Local RAG Q&A Assistant
 
-This project extends the analysis from the Extended-Range Electric Vehicle (EREV) research paper and provides two main deliverables:
-
-1. Analytics Dashboard (Streamlit) – Visualizing EREV vs BEV trade-offs, CO2 savings, and 2023 VMT.
-2. RAG Copilot – Ask questions about the PDFs using a fully local LLM and embeddings (no OpenAI, no API keys).
-
-The system runs fully locally or on an AWS EC2 t3.large CPU-only instance using Ollama + Llama 3.2-1B.
-
----
-
-## Features
-- FHWA 2023 VMT integration
-- Cost-per-mile and CO2 savings metrics
-- Batteries vs electrified miles comparison
-- EREV vs BEV range trade-off visuals
-- Local retrieval augmented generation (RAG)
-- SentenceTransformers embeddings
-- Ollama local LLM backend (Llama 3.2-1B)
+![Python](https://img.shields.io/badge/Python-3.10-blue?style=for-the-badge&logo=python)
+![Streamlit](https://img.shields.io/badge/Streamlit-Dashboard-red?style=for-the-badge&logo=streamlit)
+![Ollama](https://img.shields.io/badge/Ollama-Local_LLM-black?style=for-the-badge)
+![Llama](https://img.shields.io/badge/Llama_3.2-1B-purple?style=for-the-badge)
+![RAG](https://img.shields.io/badge/RAG-Q%26A-green?style=for-the-badge)
+![AWS](https://img.shields.io/badge/AWS-EC2-orange?style=for-the-badge&logo=amazonaws)
+![Docker](https://img.shields.io/badge/Docker-Deployment-blue?style=for-the-badge&logo=docker)
 
 ---
 
-## Objective
-Identify the battery range that maximizes electrified vehicle miles per kWh while minimizing excessive battery size. The analysis suggests that smaller battery ranges (≈50–150 miles) achieve highly efficient electrification vs cost and CO2 impact.
+## 📌 Project Overview
+
+**EREV Copilot AI** is an end-to-end analytics and AI assistant system built for the study of **Extended-Range Electric Vehicles (EREVs)**.  
+
+This project combines:
+
+- 📊 **Interactive EREV analytics dashboard**
+- 🤖 **Local RAG-based PDF Q&A assistant**
+- 🧠 **Ollama + Llama 3.2-1B local LLM**
+- 🔎 **SentenceTransformers embedding-based retrieval**
+- ☁️ **AWS EC2 CPU-only deployment**
+- 🐳 **Docker-ready deployment workflow**
+
+The system helps analyze how different EREV battery ranges affect:
+
+- Vehicle miles traveled  
+- Electrified miles  
+- Battery efficiency  
+- Cost-per-mile  
+- CO₂ savings  
+- BEV vs EREV trade-offs  
+
+Unlike cloud-based AI tools, this copilot runs **fully locally** without OpenAI API keys, external LLM APIs, or paid inference services.
 
 ---
 
-## Getting Started (Local)
+## 🎯 Objective
 
-### Requirements
-- Python 3.10
-- pip
-- Ollama installed locally
+The main goal of this project is to identify the battery range that maximizes **electrified vehicle miles per kWh** while minimizing unnecessary battery size and cost.
 
-### Install dependences
-```
-pip install -r requirements.txt
-```
-
-### Pull the model
-```
-ollama pull llama3.2:1b
-```
-
-### Build embeddings index
-```
-python scripts/build_knowledge_base.py
-```
-
-### Launch dashboard
-```
-streamlit run scripts/run_dashboard.py
-```
-
-Open:
-```
-http://localhost:8501
-```
+The analysis suggests that **smaller battery ranges, approximately 50–150 miles**, can achieve highly efficient electrification while reducing battery material usage, cost, and environmental impact.
 
 ---
 
-## Deployment (AWS t3.large)
+## 🧠 What Makes This Project Special?
 
-### Instance Settings
-- Ubuntu 24.04 LTS (x86_64)
-- Instance: t3.large (2 vCPU, 8 GB RAM)
-- Storage: 30GB
-- Open TCP 8501
+Most EV dashboards only show static charts.  
+This project goes further by combining **data analytics + AI Q&A + local deployment**.
 
-### Setup Commands (EC2)
-```bash
-sudo apt update
-sudo apt install -y git python3-venv python3-pip
-git clone <repo>
-cd <repo>
+Users can:
 
-python3 -m venv .venv
-source .venv/bin/activate
-
-pip install -r requirements.txt
-
-curl -fsSL https://ollama.com/install.sh | sh
-ollama pull llama3.2:1b
-
-export PYTHONPATH=$PWD/src
-python scripts/build_knowledge_base.py
-
-streamlit run scripts/run_dashboard.py --server.address 0.0.0.0 --server.port 8501
-```
-
-Open in your browser:
-```
-http://<EC2_PUBLIC_IP>:8501
-```
+- Explore EREV vs BEV trade-offs visually
+- Ask natural language questions about uploaded research PDFs
+- Run the system fully offline using a local LLM
+- Deploy the complete application on AWS EC2
+- Use a CPU-only architecture without expensive GPU instances
 
 ---
 
-## Challenges We Faced
+## 🚀 Key Features
 
-### No GPU budget
-AWS prevented GPU instance launch due to quota. We redesigned everything around CPU-only deployment.
+### 📊 Analytics Dashboard
 
-### Large LLMs failed
-Bigger models crashed due to RAM. We switched to Llama 3.2-1B (the smallest and most efficient CPU model).
+- FHWA 2023 Vehicle Miles Traveled integration
+- Cost-per-mile comparison
+- CO₂ savings analysis
+- EREV vs BEV range trade-off visualization
+- Battery size vs electrified miles comparison
+- Interactive Streamlit dashboard
+- Research-driven visual insights
 
-### Slow inference
-CPU inference takes time. We reduced context chunks and accepted slower answers instead of paying for GPU.
+### 🤖 Local RAG Copilot
 
-### Streamlit not reachable externally
-Required:
-```
---server.address 0.0.0.0
-```
-plus security group inbound rule for 8501.
+- Ask questions from research PDFs
+- Fully local retrieval augmented generation
+- No OpenAI API required
+- No external API keys required
+- Uses local embeddings and local LLM inference
+- Ollama-powered Llama 3.2-1B backend
 
----
+### ☁️ Deployment Ready
 
-## How We Solved Them
-- Chose smallest LLM (Llama 3.2-1B)
-- Increased EBS (30GB)
-- Tuned prompt/contexts
-- CPU-only architecture
-- Fixed PYTHONPATH
-- Rebuilt RAG index on EC2 instead of copying
-
----
-
-## Evidence of Deployment
-See:
-```
-pipeline-outputs/
-```
-Contains:
-- 4 screenshots of deployed copilot dashboard
-- A short video walkthrough demonstrating working Q&A
+- Runs locally on Windows/Linux/Mac
+- Deployable on AWS EC2 `t3.large`
+- CPU-only deployment
+- Streamlit public hosting through EC2
+- Docker-compatible structure
 
 ---
 
-## What Could Be Added Next?
-- GPU version (g4, g5)
-- Larger LLM variants (pending quota)
-- Faster retrieval (FAISS/Chroma)
-- Additional policy PDFs
-- RAG quality evaluation metrics
+## 🛠️ Tech Stack
+
+| Category | Tools Used |
+|---|---|
+| Programming Language | Python 3.10 |
+| Dashboard | Streamlit |
+| LLM Backend | Ollama |
+| Local LLM | Llama 3.2-1B |
+| Embeddings | SentenceTransformers |
+| RAG | Local PDF Retrieval Pipeline |
+| Data Analysis | Pandas, NumPy |
+| Visualization | Plotly, Streamlit Charts |
+| Deployment | AWS EC2 |
+| Environment | Python venv |
+| Containerization | Docker |
+| Documents | PDF Knowledge Base |
 
 ---
 
-## Repository Structure
-```
-project/
-├─ src/evcopilot/app/       # Streamlit UI
-├─ src/evcopilot/rag/       # RAG + Ollama logic
-├─ scripts/                 # Build / run scripts
-├─ docs/knowledge_base/     # Input PDFs
-├─ data/knowledge_base/     # Generated embeddings
-├─ pipeline-outputs/        # Screenshots + demo video
-├─ requirements.txt
-└─ README.md
-```
+## 🧩 System Architecture
 
----
-
-
+```text
+Research PDFs + EREV Data
+          |
+          v
+PDF Text Extraction
+          |
+          v
+SentenceTransformers Embeddings
+          |
+          v
+Local Knowledge Base Index
+          |
+          v
+User Question from Streamlit UI
+          |
+          v
+Relevant Context Retrieval
+          |
+          v
+Ollama + Llama 3.2-1B
+          |
+          v
+Final AI Answer + Analytics Dashboard
